@@ -38,7 +38,8 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequests loginRequest) {
+    public ResponseEntity<LoginResponse> login
+    (@RequestBody LoginRequests loginRequest) {
         LoginResponse response = authService.login(loginRequest);
         
         if (response.getToken() == null) {

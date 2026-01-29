@@ -36,19 +36,36 @@ public class Product {
 
     private String description;
 
-    private String XS;
+    // private String XS;
 
-    private String M;
+    // private String M;
 
-    private String L;
+    // private String L;
 
-    private String XL;
+    // private String XL;
 
-    private String XXL;
+    // private String XXL;
 
+    
     private String imageUrl;
 
     private String imagePublicId;
+
+    private String imageUrl2;
+
+    private String imagePublicId2;
+
+    private String imageUrl3;
+
+    private String imagePublicId3;
+
+    private String imageUrl4;
+
+    private String imagePublicId4;
+
+    private String imageUrl5;
+
+    private String imagePublicId5;
 
 
     private String category;

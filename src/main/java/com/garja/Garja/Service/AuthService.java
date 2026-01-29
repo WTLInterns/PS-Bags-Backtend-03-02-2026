@@ -108,8 +108,9 @@ public class AuthService {
 		}
 		
 		catch(Exception e) {
-		System.out.println(e.getMessage());
-			
+			System.out.println("Authentication error: " + e.getMessage());
+			e.printStackTrace();
+			response.setToken(null);
 		}
 		return response;
 	}
