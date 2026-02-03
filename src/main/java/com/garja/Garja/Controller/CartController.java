@@ -5,28 +5,45 @@ import com.garja.Garja.Service.CartService;
 import com.garja.Garja.Repo.UserRepo;
 import com.garja.Garja.Model.User;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/user/cart")
 @RequiredArgsConstructor
 public class CartController {
 
+    private static final Logger logger = LoggerFactory.getLogger(CartController.class);
+
     private final CartService cartService;
     private final UserRepo userRepository;
 
     @PostMapping("/add/{productId}")
-    public ResponseEntity<CartResponse> addProductToCart(
+    public ResponseEntity<?> addProductToCart(
             @PathVariable Integer productId,
             @RequestParam(defaultValue = "1") int quantity) {
         try {
             Integer userId = getUserIdFromJWT();
-            return ResponseEntity.ok(cartService.addProductToCart(userId, productId, quantity));
+            CartResponse response = cartService.addProductToCart(userId, productId, quantity);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
+            logger.error("Error adding product to cart: " + e.getMessage());
+            return ResponseEntity.status(401).body(Map.of(
+                "error", "Authentication required",
+                "message", "Please login to add items to cart"
+            ));
+        } catch (Exception e) {
+            logger.error("Unexpected error adding to cart: " + e.getMessage());
+            return ResponseEntity.status(500).body(Map.of(
+                "error", "Internal server error",
+                "message", "Failed to add item to cart"
+            ));
         }
     }
 
@@ -89,17 +106,32 @@ public class CartController {
     private Integer getUserIdFromJWT() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication == null || authentication.getName() == null) {
+            logger.info("Authentication object: " + (authentication != null ? authentication.getClass().getSimpleName() : "null"));
+            logger.info("Is authenticated: " + (authentication != null ? authentication.isAuthenticated() : "N/A"));
+            logger.info("Authentication name: " + (authentication != null ? authentication.getName() : "N/A"));
+            
+            if (authentication == null || !authentication.isAuthenticated() || authentication.getName() == null) {
+                logger.error("Authentication required - auth is null or not authenticated");
                 throw new RuntimeException("Authentication required");
             }
             
             String email = authentication.getName();
-            User user = userRepository.findByEmail(email).orElseThrow();
+            logger.info("Extracted email from authentication: " + email);
+            
+            User user = userRepository.findByEmail(email).orElseThrow(() -> {
+                logger.error("User not found with email: " + email);
+                return new RuntimeException("User not found with email: " + email);
+            });
+            
             if (user == null) {
+                logger.error("User object is null");
                 throw new RuntimeException("User not found");
             }
+            
+            logger.info("Found user with ID: " + user.getId());
             return user.getId();
         } catch (Exception e) {
+            logger.error("Authentication failed: " + e.getMessage(), e);
             throw new RuntimeException("Authentication failed: " + e.getMessage());
         }
     }

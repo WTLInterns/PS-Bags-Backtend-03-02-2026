@@ -42,7 +42,7 @@ public class SecurityConfig {
 	        request
 	            .requestMatchers("/auth/**","/public/**", "/oauth2/**", "/login/oauth2/**").permitAll()  
 	            .requestMatchers("/admin/**").hasAnyAuthority("ADMIN")
-	            .requestMatchers("/user/**").hasAnyAuthority("USER")
+	            .requestMatchers("/user/**").authenticated()
 				.requestMatchers("/common/reset-password").hasAnyRole("USER", "ADMIN")
 
 
