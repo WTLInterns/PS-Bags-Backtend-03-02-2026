@@ -21,4 +21,8 @@ private String role;
 
 private String password;
 
+    public Object getToken() {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
 }
